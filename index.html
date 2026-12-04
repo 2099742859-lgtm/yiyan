@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>一言 · 随机一句中文句子</title>
+<meta name="description" content="一言（Yiyan）：从 11,288 条中文句子中随机拾取一句。收录动画、漫画、游戏、文学、原创、网络、影视、诗词、网易云、哲学、抖机灵 12 个分类，纯静态、无依赖、可离线。">
+<meta name="theme-color" content="#0a0b0d">
+<meta property="og:title" content="一言 · 随机一句中文句子">
+<meta property="og:description" content="11,288 条中文句子，12 个分类。按空格换一句。">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0b0d'/%3E%3Ctext x='16' y='22' font-size='17' text-anchor='middle' fill='%23c9a227' font-family='serif'%3E言%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="./">
+    <b>一言</b><span>YIYAN</span>
+  </a>
+  <div class="topbar-right">
+    <a href="#about">说明</a>
+    <a id="repoLink" href="https://github.com/2099742859-lgtm/yiyan" target="_blank" rel="noopener">GitHub</a>
+    <button class="icon-btn" id="themeBtn" aria-label="切换主题">◐</button>
+  </div>
+</header>
+
+<main class="stage">
+  <div class="quote-wrap">
+    <div class="quote-body" id="quoteBody" title="点击换一句">
+      <p class="quote-text" id="quoteText" aria-live="polite">正在拾取一句…</p>
+      <p class="quote-from" id="quoteFrom"></p>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="nextBtn">
+        换一句 <kbd>space</kbd>
+      </button>
+      <button class="btn" id="copyBtn">复制 <kbd>C</kbd></button>
+      <button class="btn" id="onlineBtn">在线取一句 <kbd>O</kbd></button>
+      <div class="counter" id="counter"></div>
+    </div>
+
+    <div class="chips" id="chips" role="group" aria-label="分类"></div>
+  </div>
+
+  <div class="scroll-hint" aria-hidden="true">ABOUT</div>
+</main>
+
+<section class="about" id="about">
+  <div class="about-inner">
+
+    <div>
+      <div class="section-label">What is this</div>
+      <h2>这是什么</h2>
+      <p>
+        <strong>一言</strong> 是一个安静的小页面：打开它，屏幕上会出现一句中文短句，也许是小说里的一行、一首词、一句台词，或者某个陌生人写下的念头。按一下空格，它就换成另一句。
+      </p>
+      <p>
+        页面本身是纯静态的，不依赖任何框架、字体 CDN 或后端服务。句子库随仓库一起分发，<strong>断网也能用</strong>；想要更多新鲜感，可以点「在线取一句」，从公开接口临时抓一条。
+      </p>
+    </div>
+
+    <div class="stats" id="stats">
+      <div class="stat"><b>11,288</b><span>句子总数</span></div>
+      <div class="stat"><b>12</b><span>分类</span></div>
+      <div class="stat"><b>24.1</b><span>平均字数</span></div>
+      <div class="stat"><b>1.0.1390</b><span>数据版本</span></div>
+    </div>
+
+    <div>
+      <div class="section-label">Origin</div>
+      <h2>数据从哪来</h2>
+      <p>
+        句子内容整合自开源项目
+        <a href="https://github.com/hitokoto-osc/sentences-bundle" target="_blank" rel="noopener"><strong>hitokoto-osc / sentences-bundle</strong></a>
+        （版本 <code>1.0.1390</code>）——那是一言社区长期维护的公共句子库，按 12 个来源分类收录，每条都保留了出处与原句。
+      </p>
+      <p>
+        我在它的基础上做了三件事：去掉与展示无关的字段、按分类拆成可懒加载的小文件、把 11,288 条压成 <code>[文本, 出处, 作者, 分类]</code> 的紧凑数组。原始内容 <strong>未做任何改写</strong>，引用时请保留出处。
+      </p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>数据结构</h3>
+        <p>
+          <code>data/index.json</code> 是索引与统计；<code>data/sentences/{key}.json</code> 按分类分包；<code>data/all.json</code> 是合并后的全集（1.1 MB）。每条为四元组 <code>[文本, 出处, 作者, 分类]</code>。
+        </p>
+      </div>
+      <div class="card">
+        <h3>可以直接调</h3>
+        <p>
+          <code>GET /data/all.json</code> 即全集。想嵌到自己页面里，拉这个文件在前端随机取下标就行，不需要任何 key。
+        </p>
+      </div>
+      <div class="card">
+        <h3>许可</h3>
+        <p>
+          仓库代码与整理后的数据遵循 <strong>AGPL-3.0</strong>，与上游保持一致。句子著作权归原作者，站内展示仅作引用。
+        </p>
+      </div>
+      <div class="card">
+        <h3>关于「在线」</h3>
+        <p>
+          在线按钮请求 <code>v1.hitokoto.cn</code>。它只是锦上添花：接口不通时会自动退回本地库，不会白屏。
+        </p>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label">Keys</div>
+      <h2>快捷键</h2>
+      <table class="keys">
+        <tr><td><kbd class="key">Space</kbd> <kbd class="key">→</kbd></td><td>换一句</td></tr>
+        <tr><td><kbd class="key">C</kbd></td><td>复制当前句子（含出处）</td></tr>
+        <tr><td><kbd class="key">O</kbd></td><td>从在线接口取一句</td></tr>
+        <tr><td><kbd class="key">T</kbd></td><td>切换深浅色</td></tr>
+      </table>
+    </div>
+
+    <div>
+      <div class="section-label">Note</div>
+      <h2>一点说明</h2>
+      <p>
+        句子是按分类整体随机抽取的，不保证每次都合你心意——这大概是它唯一的设计。分类里的「精选」只有八句，是我挑的种子，用来保证首屏不空白。
+      </p>
+    </div>
+
+  </div>
+</section>
+
+<footer>
+  <span>一言 · YIYAN — 纯静态 / 无追踪 / 无后端</span>
+  <span>数据 <a href="https://github.com/hitokoto-osc/sentences-bundle" target="_blank" rel="noopener">sentences-bundle</a> · AGPL-3.0</span>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
