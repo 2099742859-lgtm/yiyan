@@ -101,7 +101,7 @@ Yiyan.hitokoto({ c: 'd' }).then(d =&gt; console.log(d.hitokoto));</pre>
 <h2>为什么不做成真接口</h2>
 <p class="note">
   GitHub Pages 只发静态文件，跑不了进程，所以「服务器随机挑一条」这件事在这里不存在。
-  替代方案是把全集交给客户端：首次拉一次（1.1 MB，gzip 后约 380 KB，之后走浏览器缓存），
+  替代方案是把全集交给客户端：首次拉一次（1.1 MB，gzip 后约 475 KB，之后走浏览器缓存），
   之后每次取句都是内存里的数组下标，比网络往返还快。
 </p>
 <p class="note">

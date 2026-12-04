@@ -154,7 +154,7 @@ curl "https://2099742859-lgtm.github.io/yiyan/api/v1/sentences/d.json"
 
 ### 为什么不做成真接口
 
-GitHub Pages 只发静态文件，跑不了进程。替代方案是把全集交给客户端：首次拉一次（1.1 MB，gzip 后约 380 KB，之后走浏览器缓存），往后每次取句都是内存里的数组下标，比一次网络往返还快。
+GitHub Pages 只发静态文件，跑不了进程。替代方案是把全集交给客户端：首次拉一次（1.1 MB，gzip 后约 475 KB，之后走浏览器缓存），往后每次取句都是内存里的数组下标，比一次网络往返还快。
 
 确实需要 `GET /hitokoto?c=d` 这种在 `curl` 里直接出结果的接口，用仓库里的 `server/app.py`：一份现成的 FastAPI 实现，起在自己机器或任意 VPS 上即可。
 
