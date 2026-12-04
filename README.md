@@ -80,6 +80,81 @@ const rows = await (await fetch('https://2099742859-lgtm.github.io/yiyan/data/al
 const [text, from, who, cat] = rows[Math.floor(Math.random() * rows.length)];
 ```
 
+## API 接口
+
+除了静态 JSON，还有一个真的 HTTP 接口（FastAPI，内存索引，**不限速、无鉴权、全量 CORS**）：
+
+```
+https://a0aac53f916f4933f.app.workbuddy.host/?sharecode=4U4WZ2VSBJ
+```
+
+> `sharecode=4U4WZ2VSBJ` 是这个服务的访问凭据，**每个请求都要带上**，缺了会返回 403。
+
+### 端点
+
+| 路径 | 说明 |
+|---|---|
+| `GET /hitokoto` | 随机取一条（或一批） |
+| `GET /categories` | 12 个分类及条数 |
+| `GET /stats` | 总数、平均字数、长短极值 |
+| `GET /docs` | OpenAPI 交互文档 |
+
+### 参数
+
+| 参数 | 说明 |
+|---|---|
+| `c` | 分类 `a`–`l`，多个用 `\|` 或 `,` 分隔；`all` 或不传为全部 |
+| `encode` | `json`（默认）/ `text` / `js`（JSONP） |
+| `callback` | `encode=js` 时的回调名，默认 `hitokoto` |
+| `min_length` / `max_length` | 字数区间，闭区间；`max_length=0` 不限 |
+| `n` | 一次返回几条，1–50，默认 1（>1 返回数组） |
+
+### 调用
+
+```bash
+# 随机一条
+curl "https://a0aac53f916f4933f.app.workbuddy.host/hitokoto?sharecode=4U4WZ2VSBJ"
+
+# 只要文学，纯文本
+curl "https://a0aac53f916f4933f.app.workbuddy.host/hitokoto?c=d&encode=text&sharecode=4U4WZ2VSBJ"
+
+# 诗词，8–20 字，一次 5 条
+curl "https://a0aac53f916f4933f.app.workbuddy.host/hitokoto?c=i&min_length=8&max_length=20&n=5&sharecode=4U4WZ2VSBJ"
+```
+
+```js
+const r = await fetch('https://a0aac53f916f4933f.app.workbuddy.host/hitokoto?c=d&sharecode=4U4WZ2VSBJ');
+const d = await r.json();
+console.log(d.hitokoto, '——', d.from);
+```
+
+```html
+<script src="https://a0aac53f916f4933f.app.workbuddy.host/hitokoto?encode=js&callback=cb&sharecode=4U4WZ2VSBJ"></script>
+<script>function cb(d){ document.title = d.hitokoto }</script>
+```
+
+### 响应
+
+```json
+{
+  "id": 8842,
+  "hitokoto": "人生如逆旅，我亦是行人。",
+  "type": "i",
+  "from": "临江仙·送钱穆父",
+  "from_who": "苏轼",
+  "length": 12
+}
+```
+
+### 自己跑一份
+
+```bash
+cd server
+pip3 install -r requirements.txt
+uvicorn app:app --host 0.0.0.0 --port 8000
+# http://localhost:8000/docs
+```
+
 ## 本地预览
 
 因为用了 `fetch` 读本地 JSON，不能直接双击打开 `index.html`（`file://` 会被 CORS 拦），起个静态服务：
