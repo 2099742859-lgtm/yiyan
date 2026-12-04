@@ -35,7 +35,8 @@ footer{margin-top:50px;padding-top:20px;border-top:1px solid var(--line);color:v
 <div class="sub">static · 11,288 sentences · no auth · no rate limit</div>
 <p class="lead">
   全部数据就是一堆 JSON 文件，直接挂在 GitHub Pages 上。没有服务端进程、没有鉴权、没有速率限制——
-  随机、分类、长度筛选这些原本属于服务端的活，交给浏览器里的 <code>yiyan.js</code> 做。
+  「随机」这件事被拆成两条路：浏览器里交给 <code>yiyan.js</code>，
+  终端里交给预铺好的随机池，<code>curl</code> 一条命令就能出结果。
 </p>
 
 <div class="demo">
