@@ -1,0 +1,98 @@
+{
+ "name": "yiyan-pseudo-server",
+ "note": "静态随机池：每个文件是一条句子，文件名即随机槽位",
+ "seed": "yiyan",
+ "pools": {
+  "all": {
+   "slots": 64,
+   "pattern": "rand/all/{01..64}.json"
+  },
+  "a": {
+   "name": "动画",
+   "slots": 32,
+   "pattern": "rand/a/{01..32}.json"
+  },
+  "b": {
+   "name": "漫画",
+   "slots": 32,
+   "pattern": "rand/b/{01..32}.json"
+  },
+  "c": {
+   "name": "游戏",
+   "slots": 32,
+   "pattern": "rand/c/{01..32}.json"
+  },
+  "d": {
+   "name": "文学",
+   "slots": 32,
+   "pattern": "rand/d/{01..32}.json"
+  },
+  "e": {
+   "name": "原创",
+   "slots": 32,
+   "pattern": "rand/e/{01..32}.json"
+  },
+  "f": {
+   "name": "网络",
+   "slots": 32,
+   "pattern": "rand/f/{01..32}.json"
+  },
+  "g": {
+   "name": "其他",
+   "slots": 32,
+   "pattern": "rand/g/{01..32}.json"
+  },
+  "h": {
+   "name": "影视",
+   "slots": 32,
+   "pattern": "rand/h/{01..32}.json"
+  },
+  "i": {
+   "name": "诗词",
+   "slots": 32,
+   "pattern": "rand/i/{01..32}.json"
+  },
+  "j": {
+   "name": "网易云",
+   "slots": 32,
+   "pattern": "rand/j/{01..32}.json"
+  },
+  "k": {
+   "name": "哲学",
+   "slots": 32,
+   "pattern": "rand/k/{01..32}.json"
+  },
+  "l": {
+   "name": "抖机灵",
+   "slots": 32,
+   "pattern": "rand/l/{01..32}.json"
+  },
+  "len:0-16": {
+   "range": [
+    0,
+    16
+   ],
+   "matched": 4417,
+   "slots": 16,
+   "pattern": "rand/len/0-16/{01..16}.json"
+  },
+  "len:17-32": {
+   "range": [
+    17,
+    32
+   ],
+   "matched": 4524,
+   "slots": 16,
+   "pattern": "rand/len/17-32/{01..16}.json"
+  },
+  "len:33-255": {
+   "range": [
+    33,
+    255
+   ],
+   "matched": 2347,
+   "slots": 16,
+   "pattern": "rand/len/33-255/{01..16}.json"
+  }
+ }
+}

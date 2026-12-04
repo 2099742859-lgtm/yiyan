@@ -51,7 +51,13 @@
 │       ├── index.json    # 元数据：分类、条数、长度区间
 │       ├── all.json      # 全集（11,288 条，1.1 MB）
 │       ├── yiyan.js      # 客户端 SDK（实现 c / n / min_length / encode）
-│       └── sentences/    # 按分类分包 a–l
+│       ├── yiyan.sh      # curl 封装：bash yiyan.sh d 3
+│       ├── sentences/    # 按分类分包 a–l
+│       └── rand/         # 伪服务端随机池（每文件一条句子）
+├── scripts/
+│   └── gen_rand_pool.py  # 重采样随机池
+├── .github/workflows/
+│   └── refresh-pool.yml  # 每 6 小时自动换池
 ├── server/app.py         # 可选：自托管的 FastAPI 实现
 └── LICENSE               # AGPL-3.0
 ```
@@ -64,7 +70,7 @@
 ["人生如逆旅，我亦是行人。", "临江仙·送钱穆父", "苏轼", "i"]
 ```
 
-对应 `[文本, 出处, 作者, 分类]`。分类键与中文名的映射见 `data/index.json`：
+对应 `[文本, 出处, 作者, 分类]`。分类键与中文名的映射见 `api/v1/index.json`：
 
 | 键 | 分类 | 条数 | 键 | 分类 | 条数 |
 |---|---|---:|---|---|---:|
@@ -152,11 +158,40 @@ curl "https://2099742859-lgtm.github.io/yiyan/api/v1/sentences/d.json"
 
 `id` 由正文哈希得来，稳定不变，可用来去重。
 
-### 为什么不做成真接口
+### 伪服务端：curl 直接调
 
-GitHub Pages 只发静态文件，跑不了进程。替代方案是把全集交给客户端：首次拉一次（1.1 MB，gzip 后约 475 KB，之后走浏览器缓存），往后每次取句都是内存里的数组下标，比一次网络往返还快。
+Pages 跑不了进程，那就把「随机」提前铺成文件。`api/v1/rand/` 下每个文件只装一条句子，**文件名就是随机槽位**，客户端 curl 时自己掷骰子：
 
-确实需要 `GET /hitokoto?c=d` 这种在 `curl` 里直接出结果的接口，用仓库里的 `server/app.py`：一份现成的 FastAPI 实现，起在自己机器或任意 VPS 上即可。
+```bash
+# 全集随机一句
+curl -s "https://2099742859-lgtm.github.io/yiyan/api/v1/rand/all/$(printf %02d $((RANDOM%64+1))).json"
+
+# 文学类随机一句
+curl -s "https://2099742859-lgtm.github.io/yiyan/api/v1/rand/d/$(printf %02d $((RANDOM%32+1))).json"
+
+# 17–32 字随机一句
+curl -s "https://2099742859-lgtm.github.io/yiyan/api/v1/rand/len/17-32/$(printf %02d $((RANDOM%16+1))).json"
+```
+
+或者用封装脚本：
+
+```bash
+curl -sSL https://2099742859-lgtm.github.io/yiyan/api/v1/yiyan.sh -o yiyan.sh
+bash yiyan.sh            # 随机一句
+bash yiyan.sh d          # 文学
+bash yiyan.sh i 5        # 诗词 5 句
+bash yiyan.sh len-17-32  # 17–32 字
+```
+
+| 池子 | 路径 | 槽位 |
+|---|---|---|
+| 全集 | `rand/all/{01..64}.json` | 64 |
+| 分类 | `rand/{a..l}/{01..32}.json` | 32 × 12 |
+| 长度 | `rand/len/{0-16,17-32,33-255}/{01..16}.json` | 16 × 3 |
+
+共 497 个文件、83 KB。`.github/workflows/refresh-pool.yml` 每 6 小时用新种子重采样并自动提交，所以内容是活的，URL 格式不变。
+
+**它不是真的服务端**：随机发生在你的 shell 里，GitHub 的 CDN 只是发一个躺好的文件；查询参数会被忽略，分类靠路径表达。好处是任意语言、任意终端、无需 SDK 和 key 就能 `curl` 出结果；代价是组合有限，想临时拼任意长度区间还是得自托管。
 
 ### 自托管真接口（可选）
 

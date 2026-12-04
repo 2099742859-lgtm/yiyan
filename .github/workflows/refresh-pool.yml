@@ -1,0 +1,41 @@
+name: refresh rand pool
+
+# 让「伪服务端」真的活起来：定时用新种子重采样随机池。
+# 池子是静态文件，换一批内容等于换了「服务端的随机状态」。
+
+on:
+  schedule:
+    - cron: "23 */6 * * *"   # 每 6 小时
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-pool
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 重新采样
+        run: python3 scripts/gen_rand_pool.py --seed "$(date +%s)"
+
+      - name: 提交
+        run: |
+          git config user.name  "yiyan-bot"
+          git config user.email "2099742859-lgtm@users.noreply.github.com"
+          git add api/v1/rand
+          if git diff --cached --quiet; then
+            echo "池子无变化，跳过"
+            exit 0
+          fi
+          git commit -m "chore: 刷新随机池 $(date -u '+%Y-%m-%dT%H:%MZ')"
+          git push

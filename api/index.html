@@ -55,11 +55,48 @@ footer{margin-top:50px;padding-top:20px;border-top:1px solid var(--line);color:v
 <tr><td>GET /api/v1/all.json</td><td>全集，11,288 条，1.1 MB。每条 <code>[文本, 出处, 作者, 分类]</code></td></tr>
 <tr><td>GET /api/v1/sentences/{key}.json</td><td>按分类分包，<code>key</code> 取 <code>a</code>–<code>l</code></td></tr>
 <tr><td>GET /api/v1/yiyan.js</td><td>客户端 SDK，实现 <code>c</code> / <code>n</code> / <code>min_length</code> / <code>encode</code> 参数</td></tr>
+<tr><td>GET /api/v1/rand/{all|a..l}/{01..64}.json</td><td><strong>伪服务端</strong>：单个文件一条句子，文件名即随机槽位</td></tr>
+<tr><td>GET /api/v1/rand/len/{0-16|17-32|33-255}/{01..16}.json</td><td>按长度区间分好的随机池</td></tr>
+<tr><td>GET /api/v1/rand/index.json</td><td>池子清单：每个池几条、匹配多少、当前种子</td></tr>
+<tr><td>GET /api/v1/yiyan.sh</td><td>curl 封装脚本，<code>yiyan d 3</code> 这样用</td></tr>
 </table>
 
-<h2>直接用 curl</h2>
-<pre>curl "https://2099742859-lgtm.github.io/yiyan/api/v1/index.json"
-curl "https://2099742859-lgtm.github.io/yiyan/api/v1/sentences/d.json"</pre>
+<h2>伪服务端 · curl 直接调</h2>
+<p class="note">
+  Pages 没有进程，那就把「随机」提前铺成文件：<code>rand/</code> 下每个文件里只装一条句子，
+  <strong>文件名就是随机槽位</strong>。curl 的时候自己掷个骰子选文件名，CDN 只管发。
+  它确实是「GET 一个 URL 返回一条 JSON」，观感和真接口没有区别。
+</p>
+<pre># 全集随机一句
+curl -s "https://2099742859-lgtm.github.io/yiyan/api/v1/rand/all/$(printf %02d $((RANDOM%64+1))).json"
+
+# 文学类随机一句
+curl -s "https://2099742859-lgtm.github.io/yiyan/api/v1/rand/d/$(printf %02d $((RANDOM%32+1))).json"
+
+# 17–32 字随机一句
+curl -s "https://2099742859-lgtm.github.io/yiyan/api/v1/rand/len/17-32/$(printf %02d $((RANDOM%16+1))).json"
+
+# 只要正文
+curl -s "https://2099742859-lgtm.github.io/yiyan/api/v1/rand/i/07.json" | jq -r .hitokoto</pre>
+
+<pre># 一次 5 条
+for i in 1 2 3 4 5; do
+  curl -s "https://2099742859-lgtm.github.io/yiyan/api/v1/rand/d/$(printf %02d $((RANDOM%32+1))).json"
+done</pre>
+
+<p class="note">
+  嫌长就下载脚本，函数化之后是 <code>yiyan d 3</code>：
+</p>
+<pre>curl -sSL https://2099742859-lgtm.github.io/yiyan/api/v1/yiyan.sh -o yiyan.sh
+bash yiyan.sh            # 随机一句
+bash yiyan.sh d          # 文学
+bash yiyan.sh i 5        # 诗词 5 句
+bash yiyan.sh len-17-32  # 17–32 字</pre>
+
+<p class="note">
+  池子不是死的：仓库里挂了定时工作流，<strong>每 6 小时用新种子重采样一次</strong>并自动提交，
+  内容会自己换。URL 格式不变，所以老链接永远有效。
+</p>
 
 <h2>SDK 参数</h2>
 <table>
@@ -98,15 +135,16 @@ Yiyan.hitokoto({ c: 'd' }).then(d =&gt; console.log(d.hitokoto));</pre>
   "length": 12
 }</pre>
 
-<h2>为什么不做成真接口</h2>
+<h2>为什么这不是真的服务端</h2>
 <p class="note">
-  GitHub Pages 只发静态文件，跑不了进程，所以「服务器随机挑一条」这件事在这里不存在。
-  替代方案是把全集交给客户端：首次拉一次（1.1 MB，gzip 后约 475 KB，之后走浏览器缓存），
-  之后每次取句都是内存里的数组下标，比网络往返还快。
+  说白了：<strong>随机发生在你的 shell 里，不在服务器上</strong>。<code>$RANDOM</code> 挑文件名的那一下，
+  是客户端在掷骰子；GitHub 的 CDN 依然只是在发一个预先躺好的文件。
+  所以查询参数没有意义 —— <code>?c=d</code> 会被忽略，分类是由<em>路径</em>表达的。
 </p>
 <p class="note">
-  如果你确实需要 <code>GET /hitokoto?c=d</code> 这种能在 <code>curl</code> 里直接出结果的接口，
-  仓库里的 <code>server/app.py</code> 是一份现成的 FastAPI 实现，<code>uvicorn app:app</code> 起在自己机器或任意 VPS 上即可。
+  能换来什么：任意语言、任意终端、任何一台机器，<code>curl</code> 一条命令就出结果，不需要 SDK、不需要 key、
+  不受浏览器同源限制。代价是组合有限 —— 想按任意长度区间、任意多分类临时组合，静态池子铺不出来，
+  那种需求还是得起一份 <code>server/app.py</code>（FastAPI，<code>uvicorn app:app</code>，接口语义与 v1 一致）。
 </p>
 
 <footer>

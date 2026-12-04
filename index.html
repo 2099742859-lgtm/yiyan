@@ -90,11 +90,11 @@
         </p>
       </div>
       <div class="card">
-        <h3>可以直接调</h3>
+        <h3>curl 也能调</h3>
         <p>
-          <code>GET /api/v1/all.json</code> 即全集，拉下来在前端随机取下标就行。想要带参数的写法，用
-          <a href="./api/">yiyan.js</a>：<code>Yiyan.hitokoto({ c: 'i', min_length: 8 })</code>，
-          分类、条数、长度区间都在本地算，不限速。
+          不想写前端？<code>curl .../api/v1/rand/d/07.json</code> 直接返回一条文学类句子，
+          文件名就是随机槽位，<code>$RANDOM</code> 挑一个即可。整套说明在
+          <a href="./api/">API 页</a>。
         </p>
       </div>
       <div class="card">
