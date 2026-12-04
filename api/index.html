@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一言 API · 静态版</title>
+<meta name="description" content="一言的静态 API：数据托管在 GitHub Pages，全部为 JSON 文件，随机与筛选由客户端 SDK 完成，无服务端、无鉴权、无速率限制。">
+<style>
+:root{--bg:#0a0b0d;--ink:#e9e4d9;--dim:#b3ada0;--faint:#7d7869;--acc:#c9a227;--line:rgba(233,228,217,.1);
+--serif:"Noto Serif SC","Source Han Serif SC","Songti SC",serif;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 system-ui,-apple-system,"PingFang SC",sans-serif;
+background-image:radial-gradient(70vw 40vw at 10% -10%,rgba(201,162,39,.12),transparent 60%)}
+main{max-width:900px;margin:0 auto;padding:56px 22px 80px}
+h1{font-family:var(--serif);font-weight:400;font-size:34px;letter-spacing:.06em;margin:0 0 6px}
+.sub{color:var(--faint);font-family:var(--mono);font-size:11px;letter-spacing:.24em;text-transform:uppercase;margin-bottom:12px}
+.lead{color:var(--dim);font-size:15px;line-height:1.9;margin:0 0 34px;padding-left:14px;border-left:2px solid var(--acc)}
+h2{font-family:var(--serif);font-weight:400;font-size:19px;letter-spacing:.05em;margin:44px 0 14px;padding-top:22px;border-top:1px solid var(--line)}
+code{font-family:var(--mono);font-size:12.5px;background:rgba(255,255,255,.06);padding:2px 6px;border-radius:5px}
+pre{background:#101216;border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow:auto;font-family:var(--mono);font-size:12.5px;line-height:1.75;color:#d8d3c7}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0 4px}
+th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--dim)}
+th{color:var(--ink);font-weight:500;font-size:13px}
+td:first-child{width:190px;color:var(--acc);font-family:var(--mono);font-size:12.5px}
+.demo{border:1px solid var(--line);border-radius:14px;padding:22px;background:rgba(255,255,255,.02)}
+#q{font-family:var(--serif);font-size:23px;line-height:1.7;min-height:44px;margin:0 0 10px}
+#meta{color:var(--faint);font-size:13px;margin:0 0 16px}
+#j{font-family:var(--mono);font-size:12px;color:var(--dim);white-space:pre-wrap;word-break:break-all;margin-top:14px}
+button{background:var(--acc);color:#0a0b0d;border:0;border-radius:999px;padding:9px 18px;font-size:13px;cursor:pointer}
+button.ghost{background:transparent;color:var(--dim);border:1px solid var(--line);margin-left:8px}
+a{color:var(--acc)}
+.note{border-left:2px solid rgba(201,162,39,.35);padding:2px 0 2px 14px;color:var(--dim);font-size:14px;margin:14px 0}
+footer{margin-top:50px;padding-top:20px;border-top:1px solid var(--line);color:var(--faint);font-size:12px;font-family:var(--mono)}
+</style></head><body><main>
+
+<h1>一言 API</h1>
+<div class="sub">static · 11,288 sentences · no auth · no rate limit</div>
+<p class="lead">
+  全部数据就是一堆 JSON 文件，直接挂在 GitHub Pages 上。没有服务端进程、没有鉴权、没有速率限制——
+  随机、分类、长度筛选这些原本属于服务端的活，交给浏览器里的 <code>yiyan.js</code> 做。
+</p>
+
+<div class="demo">
+  <p id="q">加载中…</p>
+  <p id="meta"></p>
+  <button onclick="tryIt()">随机一句</button>
+  <button class="ghost" onclick="tryIt('d')">只要文学</button>
+  <button class="ghost" onclick="tryIt('i',20,8)">诗词 · 8–20 字</button>
+  <button class="ghost" onclick="tryIt('a|c',0,0,3)">动画+游戏 · 3 条</button>
+  <div id="j"></div>
+</div>
+
+<h2>端点</h2>
+<table>
+<tr><th>路径</th><th>说明</th></tr>
+<tr><td>GET /api/v1/index.json</td><td>元数据：总数、12 个分类、各自条数与长度区间、数据版本</td></tr>
+<tr><td>GET /api/v1/all.json</td><td>全集，11,288 条，1.1 MB。每条 <code>[文本, 出处, 作者, 分类]</code></td></tr>
+<tr><td>GET /api/v1/sentences/{key}.json</td><td>按分类分包，<code>key</code> 取 <code>a</code>–<code>l</code></td></tr>
+<tr><td>GET /api/v1/yiyan.js</td><td>客户端 SDK，实现 <code>c</code> / <code>n</code> / <code>min_length</code> / <code>encode</code> 参数</td></tr>
+</table>
+
+<h2>直接用 curl</h2>
+<pre>curl "https://2099742859-lgtm.github.io/yiyan/api/v1/index.json"
+curl "https://2099742859-lgtm.github.io/yiyan/api/v1/sentences/d.json"</pre>
+
+<h2>SDK 参数</h2>
+<table>
+<tr><th>参数</th><th>说明</th></tr>
+<tr><td>c</td><td>分类 <code>a</code>–<code>l</code>，多个用 <code>|</code> 或 <code>,</code> 分隔；省略为全部</td></tr>
+<tr><td>n</td><td>条数，1–50，默认 1；大于 1 返回数组</td></tr>
+<tr><td>min_length</td><td>最短字数</td></tr>
+<tr><td>max_length</td><td>最长字数，省略或 0 表示不限</td></tr>
+<tr><td>encode</td><td><code>json</code>（默认）/ <code>text</code> 纯文本 / <code>js</code> JSONP 风格字符串</td></tr>
+<tr><td>callback</td><td><code>encode=js</code> 时的回调名，默认 <code>hitokoto</code></td></tr>
+</table>
+
+<h2>用法</h2>
+<pre>&lt;script src="https://2099742859-lgtm.github.io/yiyan/api/v1/yiyan.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  // 随机一句
+  Yiyan.hitokoto().then(d =&gt; console.log(d.hitokoto, '——', d.from));
+
+  // 诗词，8–20 字，一次 5 条
+  Yiyan.hitokoto({ c: 'i', min_length: 8, max_length: 20, n: 5 })
+       .then(list =&gt; list.forEach(x =&gt; console.log(x.hitokoto)));
+&lt;/script&gt;</pre>
+
+<pre>// Node 18+
+const Yiyan = require('./api/v1/yiyan.js');
+Yiyan.configure({ base: 'https://2099742859-lgtm.github.io/yiyan/api/v1/' });
+Yiyan.hitokoto({ c: 'd' }).then(d =&gt; console.log(d.hitokoto));</pre>
+
+<h2>响应</h2>
+<pre>{
+  "id": 2637983778,          // 由正文哈希得来，稳定不变
+  "hitokoto": "乾坤琉璃色，碧宇凝清光。",
+  "type": "d",
+  "from": "…",
+  "from_who": null,
+  "length": 12
+}</pre>
+
+<h2>为什么不做成真接口</h2>
+<p class="note">
+  GitHub Pages 只发静态文件，跑不了进程，所以「服务器随机挑一条」这件事在这里不存在。
+  替代方案是把全集交给客户端：首次拉一次（1.1 MB，gzip 后约 380 KB，之后走浏览器缓存），
+  之后每次取句都是内存里的数组下标，比网络往返还快。
+</p>
+<p class="note">
+  如果你确实需要 <code>GET /hitokoto?c=d</code> 这种能在 <code>curl</code> 里直接出结果的接口，
+  仓库里的 <code>server/app.py</code> 是一份现成的 FastAPI 实现，<code>uvicorn app:app</code> 起在自己机器或任意 VPS 上即可。
+</p>
+
+<footer>
+  数据 <a href="https://github.com/hitokoto-osc/sentences-bundle">hitokoto-osc/sentences-bundle</a> ·
+  AGPL-3.0 · 托管于 GitHub Pages
+</footer>
+</main>
+
+<script src="./v1/yiyan.js"></script>
+<script>
+Yiyan.configure({ base: './v1/' });
+
+async function tryIt(c, maxLen, minLen, n) {
+  const j = document.getElementById('j');
+  try {
+    const opts = {};
+    if (c) opts.c = c;
+    if (maxLen) opts.max_length = maxLen;
+    if (minLen) opts.min_length = minLen;
+    if (n) opts.n = n;
+    const d = await Yiyan.hitokoto(opts);
+    const one = Array.isArray(d) ? d[0] : d;
+    document.getElementById('q').textContent = one.hitokoto;
+    document.getElementById('meta').textContent =
+      (one.from ? '——《' + one.from + '》' : '') + (one.from_who ? ' · ' + one.from_who : '') +
+      '　[' + one.type + ' · ' + one.length + ' 字]' + (n ? '　共 ' + d.length + ' 条' : '');
+    j.textContent = JSON.stringify(d, null, 2);
+  } catch (e) {
+    j.textContent = '⚠ ' + e.message;
+  }
+}
+tryIt();
+</script>
+</body></html>

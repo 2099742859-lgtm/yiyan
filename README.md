@@ -45,10 +45,14 @@
 ├── assets/
 │   ├── style.css         # 全部样式，含主题变量
 │   └── app.js            # 取句、懒加载、交互
-├── data/
-│   ├── index.json        # 分类索引 + 统计
-│   ├── all.json          # 全集（11,288 条，1.1 MB）
-│   └── sentences/        # 按分类分包 a–l
+├── api/
+│   ├── index.html        # API 说明页
+│   └── v1/
+│       ├── index.json    # 元数据：分类、条数、长度区间
+│       ├── all.json      # 全集（11,288 条，1.1 MB）
+│       ├── yiyan.js      # 客户端 SDK（实现 c / n / min_length / encode）
+│       └── sentences/    # 按分类分包 a–l
+├── server/app.py         # 可选：自托管的 FastAPI 实现
 └── LICENSE               # AGPL-3.0
 ```
 
@@ -76,83 +80,92 @@
 不需要 key，静态文件就是接口：
 
 ```js
-const rows = await (await fetch('https://2099742859-lgtm.github.io/yiyan/data/all.json')).json();
+const rows = await (await fetch('https://2099742859-lgtm.github.io/yiyan/api/v1/all.json')).json();
 const [text, from, who, cat] = rows[Math.floor(Math.random() * rows.length)];
 ```
 
-## API 接口
+## API 接口（静态）
 
-除了静态 JSON，还有一个真的 HTTP 接口（FastAPI，内存索引，**不限速、无鉴权、全量 CORS**）：
+线上说明页：<https://2099742859-lgtm.github.io/yiyan/api/>
 
-```
-https://a0aac53f916f4933f.app.workbuddy.host/?sharecode=4U4WZ2VSBJ
-```
-
-> `sharecode=4U4WZ2VSBJ` 是这个服务的访问凭据，**每个请求都要带上**，缺了会返回 403。
+全部数据就是静态 JSON，直接挂在 GitHub Pages 上——**无服务端、无鉴权、无速率限制**。
+「服务器随机挑一条」这件事在 Pages 上不存在，所以随机、分类、长度筛选交给浏览器里的 `api/v1/yiyan.js` 完成。
 
 ### 端点
 
 | 路径 | 说明 |
 |---|---|
-| `GET /hitokoto` | 随机取一条（或一批） |
-| `GET /categories` | 12 个分类及条数 |
-| `GET /stats` | 总数、平均字数、长短极值 |
-| `GET /docs` | OpenAPI 交互文档 |
+| `GET /api/v1/index.json` | 元数据：总数、12 个分类、各自条数与长度区间、数据版本 |
+| `GET /api/v1/all.json` | 全集 11,288 条，1.1 MB，每条 `[文本, 出处, 作者, 分类]` |
+| `GET /api/v1/sentences/{key}.json` | 按分类分包，`key` 取 `a`–`l` |
+| `GET /api/v1/yiyan.js` | 客户端 SDK，实现 `c` / `n` / `min_length` / `encode` 参数 |
 
-### 参数
+### SDK 参数
 
 | 参数 | 说明 |
 |---|---|
-| `c` | 分类 `a`–`l`，多个用 `\|` 或 `,` 分隔；`all` 或不传为全部 |
-| `encode` | `json`（默认）/ `text` / `js`（JSONP） |
+| `c` | 分类 `a`–`l`，多个用 `\|` 或 `,` 分隔；省略为全部 |
+| `n` | 条数，1–50，默认 1；>1 返回数组 |
+| `min_length` / `max_length` | 字数区间，闭区间；`max_length` 省略或 0 不限 |
+| `encode` | `json`（默认）/ `text` 纯文本 / `js` JSONP 风格字符串 |
 | `callback` | `encode=js` 时的回调名，默认 `hitokoto` |
-| `min_length` / `max_length` | 字数区间，闭区间；`max_length=0` 不限 |
-| `n` | 一次返回几条，1–50，默认 1（>1 返回数组） |
 
-### 调用
+### 用法
 
-```bash
-# 随机一条
-curl "https://a0aac53f916f4933f.app.workbuddy.host/hitokoto?sharecode=4U4WZ2VSBJ"
+```html
+<script src="https://2099742859-lgtm.github.io/yiyan/api/v1/yiyan.js"></script>
+<script>
+  // 随机一句
+  Yiyan.hitokoto().then(d => console.log(d.hitokoto, '——', d.from));
 
-# 只要文学，纯文本
-curl "https://a0aac53f916f4933f.app.workbuddy.host/hitokoto?c=d&encode=text&sharecode=4U4WZ2VSBJ"
-
-# 诗词，8–20 字，一次 5 条
-curl "https://a0aac53f916f4933f.app.workbuddy.host/hitokoto?c=i&min_length=8&max_length=20&n=5&sharecode=4U4WZ2VSBJ"
+  // 诗词，8–20 字，一次 5 条
+  Yiyan.hitokoto({ c: 'i', min_length: 8, max_length: 20, n: 5 })
+       .then(list => list.forEach(x => console.log(x.hitokoto)));
+</script>
 ```
 
 ```js
-const r = await fetch('https://a0aac53f916f4933f.app.workbuddy.host/hitokoto?c=d&sharecode=4U4WZ2VSBJ');
-const d = await r.json();
-console.log(d.hitokoto, '——', d.from);
+// Node 18+
+const Yiyan = require('./api/v1/yiyan.js');
+Yiyan.configure({ base: 'https://2099742859-lgtm.github.io/yiyan/api/v1/' });
+Yiyan.hitokoto({ c: 'd' }).then(d => console.log(d.hitokoto));
 ```
 
-```html
-<script src="https://a0aac53f916f4933f.app.workbuddy.host/hitokoto?encode=js&callback=cb&sharecode=4U4WZ2VSBJ"></script>
-<script>function cb(d){ document.title = d.hitokoto }</script>
+```bash
+# 纯静态文件，curl 直接拿
+curl "https://2099742859-lgtm.github.io/yiyan/api/v1/index.json"
+curl "https://2099742859-lgtm.github.io/yiyan/api/v1/sentences/d.json"
 ```
 
 ### 响应
 
 ```json
 {
-  "id": 8842,
-  "hitokoto": "人生如逆旅，我亦是行人。",
-  "type": "i",
-  "from": "临江仙·送钱穆父",
-  "from_who": "苏轼",
+  "id": 2637983778,
+  "hitokoto": "乾坤琉璃色，碧宇凝清光。",
+  "type": "d",
+  "from": "…",
+  "from_who": null,
   "length": 12
 }
 ```
 
-### 自己跑一份
+`id` 由正文哈希得来，稳定不变，可用来去重。
+
+### 为什么不做成真接口
+
+GitHub Pages 只发静态文件，跑不了进程。替代方案是把全集交给客户端：首次拉一次（1.1 MB，gzip 后约 380 KB，之后走浏览器缓存），往后每次取句都是内存里的数组下标，比一次网络往返还快。
+
+确实需要 `GET /hitokoto?c=d` 这种在 `curl` 里直接出结果的接口，用仓库里的 `server/app.py`：一份现成的 FastAPI 实现，起在自己机器或任意 VPS 上即可。
+
+### 自托管真接口（可选）
 
 ```bash
 cd server
 pip3 install -r requirements.txt
 uvicorn app:app --host 0.0.0.0 --port 8000
-# http://localhost:8000/docs
+# 交互文档 http://localhost:8000/docs
+# curl "http://localhost:8000/hitokoto?c=d&n=5"
 ```
 
 ## 本地预览
@@ -177,7 +190,7 @@ python3 -m http.server 8000
 
 ```bash
 git clone --depth 1 https://github.com/hitokoto-osc/sentences-bundle.git /tmp/sb
-# 重新跑一遍打包脚本，产出 data/*.json，再提交
+# 重新跑一遍打包脚本，产出 api/v1/*.json，再提交
 ```
 
-上游每次更新 `bundle_version`，本站 `data/index.json` 里的 `bundle_version` 会同步标示当前数据版本。
+上游每次更新 `bundle_version`，本站 `api/v1/index.json` 里的 `data_version` 会同步标示当前数据版本。

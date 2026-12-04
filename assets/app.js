@@ -128,7 +128,7 @@
 
   async function loadIndex() {
     try {
-      const res = await fetch('data/index.json', { cache: 'no-cache' });
+      const res = await fetch('api/v1/index.json', { cache: 'no-cache' });
       if (!res.ok) throw new Error(res.status);
       const data = await res.json();
       state.stats = data.stats;
@@ -145,7 +145,7 @@
     if (key === 'all') {
       if (state.all) return state.all;
       setLoading(true);
-      const res = await fetch('data/all.json');
+      const res = await fetch('api/v1/all.json');
       if (!res.ok) throw new Error(res.status);
       const rows = await res.json();
       state.all = rows.map(r => rowToQuote(r, r[3]));
@@ -153,7 +153,7 @@
       return state.all;
     }
     if (state.cache.has(key)) return state.cache.get(key);
-    const res = await fetch(`data/sentences/${key}.json`);
+    const res = await fetch(`api/v1/sentences/${key}.json`);
     if (!res.ok) throw new Error(res.status);
     const rows = await res.json();
     const pool = rows.map(r => rowToQuote(r, key));

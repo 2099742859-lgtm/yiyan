@@ -1,0 +1,138 @@
+{
+ "name": "yiyan",
+ "version": "1.0.0",
+ "data_version": "1.0.1390",
+ "generated_at": "2026-12-04",
+ "total": 11288,
+ "format": [
+  "hitokoto",
+  "from",
+  "from_who",
+  "type"
+ ],
+ "docs": "./",
+ "stats": {
+  "total": 11288,
+  "categories": 12,
+  "avg_len": 24.1,
+  "shortest": 2,
+  "longest": 255,
+  "bundle_version": "1.0.1390",
+  "source": "hitokoto-osc/sentences-bundle"
+ },
+ "categories": [
+  {
+   "key": "a",
+   "name": "动画",
+   "desc": "Anime - 动画",
+   "count": 1492,
+   "path": "sentences/a.json",
+   "min_length": 2,
+   "max_length": 115
+  },
+  {
+   "key": "b",
+   "name": "漫画",
+   "desc": "Comic - 漫画",
+   "count": 111,
+   "path": "sentences/b.json",
+   "min_length": 7,
+   "max_length": 101
+  },
+  {
+   "key": "c",
+   "name": "游戏",
+   "desc": "Game - 游戏",
+   "count": 1210,
+   "path": "sentences/c.json",
+   "min_length": 4,
+   "max_length": 255
+  },
+  {
+   "key": "d",
+   "name": "文学",
+   "desc": "Literature - 文学。主要收录现代文学：小说、散文、戏剧。",
+   "count": 2015,
+   "path": "sentences/d.json",
+   "min_length": 4,
+   "max_length": 175
+  },
+  {
+   "key": "e",
+   "name": "原创",
+   "desc": "Original - 原创",
+   "count": 1491,
+   "path": "sentences/e.json",
+   "min_length": 5,
+   "max_length": 106
+  },
+  {
+   "key": "f",
+   "name": "网络",
+   "desc": "Internet - 来自网络",
+   "count": 1559,
+   "path": "sentences/f.json",
+   "min_length": 3,
+   "max_length": 137
+  },
+  {
+   "key": "g",
+   "name": "其他",
+   "desc": "Other - 其他",
+   "count": 1913,
+   "path": "sentences/g.json",
+   "min_length": 3,
+   "max_length": 121
+  },
+  {
+   "key": "h",
+   "name": "影视",
+   "desc": "Video - 影视",
+   "count": 198,
+   "path": "sentences/h.json",
+   "min_length": 7,
+   "max_length": 165
+  },
+  {
+   "key": "i",
+   "name": "诗词",
+   "desc": "Poem - 诗词。主要收录中国古代文学，如：诗、歌、词、赋、曲等。",
+   "count": 760,
+   "path": "sentences/i.json",
+   "min_length": 5,
+   "max_length": 68
+  },
+  {
+   "key": "j",
+   "name": "网易云",
+   "desc": "NCM - 网易云。主要收录网易云音乐热评。",
+   "count": 139,
+   "path": "sentences/j.json",
+   "min_length": 9,
+   "max_length": 115
+  },
+  {
+   "key": "k",
+   "name": "哲学",
+   "desc": "Philosophy - 哲学",
+   "count": 307,
+   "path": "sentences/k.json",
+   "min_length": 5,
+   "max_length": 114
+  },
+  {
+   "key": "l",
+   "name": "抖机灵",
+   "desc": "Funny - 抖机灵",
+   "count": 93,
+   "path": "sentences/l.json",
+   "min_length": 5,
+   "max_length": 73
+  }
+ ],
+ "endpoints": {
+  "all": "all.json",
+  "by_category": "sentences/{key}.json",
+  "sdk": "yiyan.js"
+ }
+}
