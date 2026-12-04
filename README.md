@@ -27,6 +27,7 @@
 | 一键复制 | 复制「正文 + 出处」，带 `execCommand` 降级 |
 | 在线补充 | 调 `v1.hitokoto.cn` 取一条新鲜句子，失败自动退回本地库 |
 | 主题记忆 | 深色 / 浅色写入 `localStorage` |
+| curl 可调 | `bash yiyan.sh d 3` 或直接 `curl .../rand/d/07.json`，终端里也能取句 |
 
 ### 快捷键
 
