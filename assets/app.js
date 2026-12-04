@@ -291,9 +291,13 @@
   bind();
   render(SEED[0], false);
 
-  const savedCat = (prefs(true) || {}).cat;
+  const savedCat = (prefs(true) || {}).cat || 'seed';
   loadIndex().then(() => {
-    if (savedCat && savedCat !== 'all') switchCat(savedCat);
-    else switchCat('seed');
+    if (savedCat === 'seed') {
+      // 首屏已渲染种子，无需再来一次
+      $$('.chip').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.key === 'seed')));
+    } else {
+      switchCat(savedCat);
+    }
   });
 })();
