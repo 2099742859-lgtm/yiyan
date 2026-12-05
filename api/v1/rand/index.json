@@ -1,7 +1,7 @@
 {
  "name": "yiyan-pseudo-server",
  "note": "静态随机池：每个文件是一条句子，文件名即随机槽位",
- "seed": "1796387858",
+ "seed": "1796432734",
  "pools": {
   "all": {
    "slots": 64,
